@@ -2076,22 +2076,26 @@ export default function Gym({ dashboardState, updateDashboard }) {
         </div>
       </section>
 
-      {/* Calendar + 4-Slide Touch Summary */}
-      <section className="grid gap-4 lg:grid-cols-2 mb-6">
-        <MiniCalendar
-          date={dateKey}
-          setDate={(k) => setDate(dayjs(k))}
-          doneState={doneState}
-          logs={logs}
-        />
-        <DailySummaryCarousel
-          date={dateKey}
-          logs={logs}
-          planMap={planMap}
-          targetWeight={targetWeight}
-          selectedHistEx={selectedHistEx}
-          onSelectHistEx={setSelectedHistEx}
-        />
+     {/* Calendar + 4-Slide Touch Summary */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6 w-full max-w-full overflow-x-hidden items-stretch">
+        <div className="min-w-0 w-full">
+          <MiniCalendar
+            date={dateKey}
+            setDate={(k) => setDate(dayjs(k))}
+            doneState={doneState}
+            logs={logs}
+          />
+        </div>
+        <div className="min-w-0 w-full flex flex-col">
+          <DailySummaryCarousel
+            date={dateKey}
+            logs={logs}
+            planMap={planMap}
+            targetWeight={targetWeight}
+            selectedHistEx={selectedHistEx}
+            onSelectHistEx={setSelectedHistEx}
+          />
+        </div>
       </section>
 
       {/* Workout Section */}
