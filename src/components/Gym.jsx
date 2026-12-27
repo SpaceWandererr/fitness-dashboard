@@ -2834,8 +2834,9 @@ export default function Gym({ dashboardState, updateDashboard }) {
 
 /* -------------------- MiniCalendar -------------------- */
 function MiniCalendar({ date, setDate, doneState, logs }) {
-  const [viewMonth, setViewMonth] = useState(dayjs(date));
   const today = dayjs();
+  const selectedKey = dayjs(date).format("YYYY-MM-DD");
+  const [viewMonth, setViewMonth] = useState(dayjs(selectedKey));
 
   const hasCompletedExercises = (dateKey) => {
     const entry = logs?.[dateKey];
@@ -2888,7 +2889,12 @@ function MiniCalendar({ date, setDate, doneState, logs }) {
   const centerDate = viewMonth;
   const startDate = centerDate.subtract(17, "day");
   const cells = Array.from({ length: 35 }, (_, i) => startDate.add(i, "day"));
-  const startOfWeek = today.startOf("week").add(1, "day");
+  const headerDays = cells.slice(0, 7);
+  const weekdayLabels = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+
+  // Monday-based week start (independent of dayjs locale)
+  const mondayOffset = (today.day() + 6) % 7;
+  const startOfWeek = today.subtract(mondayOffset, "day");
 
   return (
     <section className="border border-emerald-500/30 rounded-3xl px-4 py-4 bg-gradient-to-br from-[#B82132] via-[#183D3D] to-[#0F0F0F] text-[#FAFAFA] shadow-xl">
@@ -2916,10 +2922,10 @@ function MiniCalendar({ date, setDate, doneState, logs }) {
       <div className="flex items-center justify-between mb-3">
         <div>
           <div className="text-lg font-bold text-emerald-200">
-            {dayjs(date).format("dddd")}
+            {dayjs(selectedKey).format("dddd")}
           </div>
           <div className="text-xs text-emerald-300/70">
-            {dayjs(date).format("MMMM DD, YYYY")}
+            {dayjs(selectedKey).format("MMMM DD, YYYY")}
           </div>
         </div>
         <button
@@ -2934,17 +2940,28 @@ function MiniCalendar({ date, setDate, doneState, logs }) {
         </button>
       </div>
 
-      <div className="grid grid-cols-7 gap-1 mb-2 text-center text-[10px] font-semibold text-emerald-300/70">
-        {["MO", "TU", "WE", "TH", "FR", "SA", "SU"].map((d) => (
-          <div key={d}>{d}</div>
-        ))}
+      <div className="grid grid-cols-7 gap-1 mb-2 text-center text-[10px] font-semibold">
+        {headerDays.map((d) => {
+          const isSun = d.day() === 0;
+          const isTodayCol = d.isSame(today, "day");
+          return (
+            <div
+              key={d.format("YYYY-MM-DD")}
+              className={
+                isTodayCol || isSun ? "text-yellow-300" : "text-emerald-300/70"
+              }
+            >
+              {weekdayLabels[d.day()]}
+            </div>
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-7 gap-1.5 mb-3">
         {cells.map((d, i) => {
           const k = d.format("YYYY-MM-DD");
           const isToday = d.isSame(today, "day");
-          const isSelected = k === date;
+          const isSelected = k === selectedKey;
           const isDone = doneState?.[k] === true || hasCompletedExercises(k);
           const row = Math.floor(i / 7);
           return (
@@ -2976,9 +2993,16 @@ function MiniCalendar({ date, setDate, doneState, logs }) {
             const cur = startOfWeek.add(i, "day");
             const k = cur.format("YYYY-MM-DD");
             const done = doneState?.[k] === true || hasCompletedExercises(k);
+            const isCurrentDay = cur.isSame(today, "day");
             return (
               <div key={lbl} className="flex-1 text-center">
-                <div className="text-[9px] text-gray-300 mb-1">{lbl}</div>
+                <div
+                  className={`text-[9px] mb-1 ${
+                    isCurrentDay ? "text-yellow-300 font-bold" : "text-gray-300"
+                  }`}
+                >
+                  {lbl}
+                </div>
                 <div
                   className={`h-2 rounded-full ${
                     done ? "bg-emerald-400" : "bg-gray-700"
