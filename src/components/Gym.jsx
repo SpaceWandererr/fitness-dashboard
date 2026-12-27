@@ -2279,7 +2279,7 @@ export default function Gym({ dashboardState, updateDashboard }) {
       </section>
 
       {/* Floating Rest Timer */}
-      <div className="fixed bottom-4 left-4 z-40 flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#07201f]/95 border border-emerald-400/40 shadow-xl text-xs">
+      {/* <div className="fixed bottom-4 left-4 z-40 flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#07201f]/95 border border-emerald-400/40 shadow-xl text-xs">
         <span className="font-mono font-bold text-teal-300 min-w-[44px] text-center">
           {fmtTimer(timerLeft)}
         </span>
@@ -2318,7 +2318,7 @@ export default function Gym({ dashboardState, updateDashboard }) {
         >
           ↺
         </button>
-      </div>
+      </div> */}
 
       {/* Card-Based Edit Plan Modal */}
       {showPlanModal && (
