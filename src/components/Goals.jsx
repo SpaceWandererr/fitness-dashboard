@@ -1127,39 +1127,48 @@ function ExerciseColumn({
               )}
 
               {openIdx === i && !isLocked && (
-                <div className="flex flex-wrap items-center gap-2 sm:pl-7 pt-1 w-full min-w-0">
-                  <div className="flex flex-1 items-center gap-1.5 min-w-[140px]">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:pl-7 pt-1.5 w-full min-w-0">
+                  <div className="flex items-center gap-1.5 flex-1 min-w-0">
                     <input
                       type="number"
                       step="0.5"
                       min="0"
                       placeholder="kg"
+                      aria-label="Weight in kg"
                       value={curKg}
                       onChange={(e) =>
                         onUpdateLift?.(section, i, dateKey, {
                           kg: e.target.value,
                         })
                       }
-                      className="flex-1 min-w-0 w-full px-2 py-1.5 rounded-lg bg-black/50 border border-emerald-400/40 text-xs text-white text-center"
+                      onKeyDown={(e) => e.key === "Enter" && setOpenIdx(null)}
+                      className="w-0 flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-black/50 border border-emerald-400/40 text-xs text-white text-center"
                     />
-                    <span className="text-xs text-emerald-300 shrink-0">×</span>
+                    <span
+                      className="text-xs text-emerald-300 shrink-0"
+                      aria-hidden="true"
+                    >
+                      ×
+                    </span>
                     <input
                       type="number"
                       min="0"
                       placeholder="reps"
+                      aria-label="Reps"
                       value={curReps}
                       onChange={(e) =>
                         onUpdateLift?.(section, i, dateKey, {
                           reps: e.target.value,
                         })
                       }
-                      className="flex-1 min-w-0 w-full px-2 py-1.5 rounded-lg bg-black/50 border border-emerald-400/40 text-xs text-white text-center"
+                      onKeyDown={(e) => e.key === "Enter" && setOpenIdx(null)}
+                      className="w-0 flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-black/50 border border-emerald-400/40 text-xs text-white text-center"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => setOpenIdx(null)}
-                    className="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-600/80 text-white text-xs font-semibold border-0"
+                    className="w-full sm:w-auto shrink-0 px-3 py-1.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-600 text-white text-xs font-semibold border-0"
                   >
                     Done
                   </button>
