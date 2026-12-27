@@ -1266,10 +1266,10 @@ export default function Gym({ dashboardState, updateDashboard }) {
   const [isResetting, setIsResetting] = useState(false);
   const [resetType, setResetType] = useState("");
 
-  // Floating Rest Timer (Web Audio + vibration)
-  const [timerPreset, setTimerPreset] = useState(90);
-  const [timerLeft, setTimerLeft] = useState(90);
-  const [timerRunning, setTimerRunning] = useState(false);
+  // Floating Rest Timer (kept commented out per request)
+  // const [timerPreset, setTimerPreset] = useState(90);
+  // const [timerLeft, setTimerLeft] = useState(90);
+  // const [timerRunning, setTimerRunning] = useState(false);
 
   const planMap = useMemo(() => {
     const merged = {};
@@ -1282,36 +1282,7 @@ export default function Gym({ dashboardState, updateDashboard }) {
     return merged;
   }, [planOverrides]);
 
-  useEffect(() => {
-    if (!timerRunning) return;
-    const id = setInterval(() => {
-      setTimerLeft((prev) => {
-        if (prev <= 1) {
-          setTimerRunning(false);
-          try {
-            if (navigator.vibrate) navigator.vibrate([180, 100, 180]);
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) {
-              const ctx = new AudioCtx();
-              const osc = ctx.createOscillator();
-              const gain = ctx.createGain();
-              osc.type = "sine";
-              osc.frequency.value = 880;
-              gain.gain.value = 0.12;
-              osc.connect(gain);
-              gain.connect(ctx.destination);
-              osc.start();
-              osc.stop(ctx.currentTime + 0.35);
-            }
-          } catch {}
-          toast.success("Rest timer finished!");
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(id);
-  }, [timerRunning]);
+  // useEffect(() => { ... }, [timerRunning]);
 
   useEffect(() => {
     if (!dashboardState) return;
@@ -1535,6 +1506,46 @@ export default function Gym({ dashboardState, updateDashboard }) {
     });
     setNewPlanItem({ left: "", right: "", finisher: "" });
     setShowPlanModal(true);
+  };
+
+  const removePlanItem = (section, idx) => {
+    setDraftPlan((prev) => ({
+      ...prev,
+      [section]: (prev?.[section] || []).filter((_, i) => i !== idx),
+    }));
+  };
+
+  const resetDayPlanToDefault = async () => {
+    const fallback = DEFAULT_PLAN[weekday] || {
+      title: `${weekday} Workout`,
+      left: [],
+      right: [],
+      finisher: [],
+    };
+    const cloned = {
+      title: fallback.title,
+      left: [...(fallback.left || [])],
+      right: [...(fallback.right || [])],
+      finisher: [...(fallback.finisher || [])],
+    };
+
+    setDraftPlan(cloned);
+    setNewPlanItem({ left: "", right: "", finisher: "" });
+
+    const nextOverrides = { ...(planOverrides || {}) };
+    delete nextOverrides[weekday];
+    setPlanOverrides(nextOverrides);
+
+    await updateDashboard?.({
+      wd_plan_overrides: nextOverrides,
+      wd_gym_logs: logs,
+      wd_done: doneState,
+      wd_goals: {
+        targetWeight,
+        currentWeight: currWeight,
+      },
+    });
+    toast.success(`Reset ${weekday}'s plan to default`);
   };
 
   const savePlanOverride = async () => {
@@ -1851,9 +1862,6 @@ export default function Gym({ dashboardState, updateDashboard }) {
     countDone(entry.left) === entry.left.length &&
     countDone(entry.right) === entry.right.length &&
     countDone(entry.finisher) === entry.finisher.length;
-
-  const fmtTimer = (sec) =>
-    `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 
   const activeHistoryRows = useMemo(
     () => getExerciseHistory(logs, historyModalEx),
@@ -2219,61 +2227,69 @@ export default function Gym({ dashboardState, updateDashboard }) {
         )}
 
         {/* Action Bar + Daily Water Counter */}
-        <div className="flex flex-wrap items-center gap-2.5 pt-4 border-t border-emerald-500/20">
-          {weekday !== "Sunday" && (
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 pt-4 border-t border-emerald-500/20 min-w-0">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto min-w-0">
+            {weekday !== "Sunday" && (
+              <button
+                type="button"
+                disabled={!!doneState[dateKey]}
+                onClick={() => toggleMarkAll(dateKey)}
+                className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white border-0 disabled:opacity-40 whitespace-nowrap transition active:scale-[0.98]"
+              >
+                {allDone ? "❌ Unmark All" : "✔️ Mark All"}
+              </button>
+            )}
             <button
               type="button"
-              disabled={!!doneState[dateKey]}
-              onClick={() => toggleMarkAll(dateKey)}
-              className="px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white border-0 disabled:opacity-40"
+              onClick={openModal}
+              className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white border-0 whitespace-nowrap transition active:scale-[0.98]"
             >
-              {allDone ? "❌ Unmark All" : "✔️ Mark All"}
+              Log Today&apos;s Activity
             </button>
-          )}
-          <button
-            type="button"
-            onClick={openModal}
-            className="px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white border-0"
-          >
-            Log Today's Activity
-          </button>
-          <button
-            type="button"
-            onClick={openPlanEditor}
-            className="px-4 py-2.5 rounded-xl text-sm font-bold bg-white/10 text-emerald-100 border border-emerald-400/30"
-          >
-            ✏️ Edit Plan
-          </button>
-          {doneState[dateKey] && (
             <button
               type="button"
-              onClick={() => {
-                setResetType("clearDay");
-                setShowResetModal(true);
-              }}
-              className="px-4 py-2.5 rounded-xl text-sm font-bold bg-red-600 text-white border-0"
+              onClick={openPlanEditor}
+              className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white/10 text-emerald-100 border border-emerald-400/30 whitespace-nowrap transition active:scale-[0.98]"
             >
-              🗑️ Clear Day
+              ✏️ Edit Plan
             </button>
-          )}
+            {doneState[dateKey] && (
+              <button
+                type="button"
+                onClick={() => {
+                  setResetType("clearDay");
+                  setShowResetModal(true);
+                }}
+                className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-red-600 text-white border-0 whitespace-nowrap transition active:scale-[0.98]"
+              >
+                🗑️ Clear Day
+              </button>
+            )}
+          </div>
 
           {/* Daily Water Counter */}
-          <div className="ml-auto flex items-center gap-2 px-3 py-2 rounded-xl bg-black/30 border border-cyan-400/30 text-sm font-bold text-cyan-200">
-            <span>💧 {Number(entry?.water) || 0}/8</span>
-            <button
-              type="button"
-              onClick={() => toggleWater(dateKey, -1)}
-              className="w-7 h-7 rounded-lg bg-white/10 border-0"
-            >
-              −
-            </button>
-            <button
-              type="button"
-              onClick={() => toggleWater(dateKey, 1)}
-              className="w-7 h-7 rounded-lg bg-white/10 border-0"
-            >
-              +
-            </button>
+          <div className="w-full sm:w-auto sm:ml-auto flex items-center justify-between sm:justify-start gap-2 px-3 py-2 rounded-xl bg-black/30 border border-cyan-400/30 text-sm font-bold text-cyan-200 shrink-0">
+            <span className="whitespace-nowrap">
+              💧 {Number(entry?.water) || 0}/8
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-label="Decrease water glasses"
+                onClick={() => toggleWater(dateKey, -1)}
+                className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-100 border-0 flex items-center justify-center transition active:scale-95"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                aria-label="Increase water glasses"
+                onClick={() => toggleWater(dateKey, 1)}
+                className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-100 border-0 flex items-center justify-center transition active:scale-95"
+              >
+                +
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -2323,9 +2339,18 @@ export default function Gym({ dashboardState, updateDashboard }) {
       {/* Card-Based Edit Plan Modal */}
       {showPlanModal && (
         <Modal onClose={() => setShowPlanModal(false)}>
-          <h2 className="text-xl font-bold text-teal-300 mb-3">
-            ✏️ Edit {weekday} Plan
-          </h2>
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <h2 className="text-xl font-bold text-teal-300">
+              ✏️ Edit {weekday} Plan
+            </h2>
+            <button
+              type="button"
+              onClick={resetDayPlanToDefault}
+              className="px-3 py-1.5 rounded-xl bg-amber-950/60 hover:bg-amber-900/70 border border-amber-400/35 text-amber-200 text-xs font-semibold"
+            >
+              ↺ Reset Default
+            </button>
+          </div>
           <input
             value={draftPlan.title}
             onChange={(e) =>
@@ -2340,11 +2365,16 @@ export default function Gym({ dashboardState, updateDashboard }) {
                 key={sec}
                 className="rounded-xl p-3 bg-black/30 border border-emerald-400/20 space-y-2"
               >
-                <div className="text-xs uppercase font-bold text-emerald-300">
-                  {sec === "finisher" ? "🔥 Finisher" : `💪 ${sec}`}
+                <div className="flex items-center justify-between text-xs uppercase font-bold text-emerald-300">
+                  <span>
+                    {sec === "finisher" ? "🔥 Finisher" : `💪 ${sec}`}
+                  </span>
+                  <span className="text-[11px] font-normal text-emerald-200/70 normal-case">
+                    {(draftPlan[sec] || []).length} items
+                  </span>
                 </div>
                 {(draftPlan[sec] || []).map((item, idx) => (
-                  <div key={idx} className="flex gap-2">
+                  <div key={idx} className="flex items-center gap-2">
                     <input
                       value={item}
                       onChange={(e) => {
@@ -2352,29 +2382,38 @@ export default function Gym({ dashboardState, updateDashboard }) {
                         arr[idx] = e.target.value;
                         setDraftPlan((p) => ({ ...p, [sec]: arr }));
                       }}
-                      className="flex-1 px-2.5 py-1.5 rounded-lg bg-black/40 border border-white/10 text-xs"
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-black/40 border border-white/10 text-xs sm:text-sm"
                     />
                     <button
                       type="button"
-                      onClick={() => {
-                        const arr = [...draftPlan[sec]];
-                        arr.splice(idx, 1);
-                        setDraftPlan((p) => ({ ...p, [sec]: arr }));
-                      }}
-                      className="px-2 py-1 rounded-lg bg-red-600/40 text-red-200 text-xs border-0"
+                      aria-label={`Delete ${sec} exercise ${idx + 1}`}
+                      onClick={() => removePlanItem(sec, idx)}
+                      className="w-9 h-9 rounded-lg bg-red-950/70 hover:bg-red-700 border border-red-400/30 text-red-200 text-xs font-bold shrink-0 flex items-center justify-center"
                     >
                       ✕
                     </button>
                   </div>
                 ))}
-                <div className="flex gap-2">
+                <div className="flex items-center gap-2">
                   <input
                     value={newPlanItem[sec]}
                     onChange={(e) =>
                       setNewPlanItem((n) => ({ ...n, [sec]: e.target.value }))
                     }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        const v = newPlanItem[sec].trim();
+                        if (!v) return;
+                        setDraftPlan((p) => ({
+                          ...p,
+                          [sec]: [...p[sec], v],
+                        }));
+                        setNewPlanItem((n) => ({ ...n, [sec]: "" }));
+                      }
+                    }}
                     placeholder={`Add exercise to ${sec}...`}
-                    className="flex-1 px-2.5 py-1.5 rounded-lg bg-black/40 border border-emerald-400/30 text-xs"
+                    className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-black/40 border border-emerald-400/30 text-xs sm:text-sm"
                   />
                   <button
                     type="button"
@@ -2387,7 +2426,7 @@ export default function Gym({ dashboardState, updateDashboard }) {
                       }));
                       setNewPlanItem((n) => ({ ...n, [sec]: "" }));
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold border-0"
+                    className="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold border-0 shrink-0"
                   >
                     + Add
                   </button>
