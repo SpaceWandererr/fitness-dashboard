@@ -517,12 +517,12 @@ function DailySummaryCarousel({
   };
 
   const renderHeader = (title) => (
-    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-3 pb-2 border-b border-emerald-500/20 gap-2">
-      <h3 className="font-bold bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300 bg-clip-text text-transparent text-sm sm:text-base md:text-lg">
+    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-3 pb-2 border-b border-emerald-500/20 gap-2 min-w-0">
+      <h3 className="font-bold bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300 bg-clip-text text-transparent text-sm sm:text-base md:text-lg truncate">
         {title}
       </h3>
-      <div className="flex items-center gap-2 w-full sm:w-auto">
-        <div className="flex items-center gap-2 bg-white/5 rounded-xl px-2.5 py-1.5 border border-emerald-400/20 flex-1 sm:flex-none sm:w-48 justify-between">
+      <div className="flex items-center gap-2 w-full min-w-0 sm:w-auto">
+        <div className="flex items-center gap-2 bg-white/5 rounded-xl px-2.5 py-1.5 border border-emerald-400/20 flex-1 min-w-0 sm:flex-none sm:w-48 justify-between">
           <div className="flex flex-col leading-tight min-w-0 flex-1">
             <span className="text-[10px] font-semibold text-emerald-200 truncate">
               {nextInfo.label}
@@ -547,7 +547,7 @@ function DailySummaryCarousel({
   );
 
   return (
-    <div className="relative">
+    <div className="relative w-full min-w-0">
       <button
         type="button"
         onClick={() => setIndex((i) => (i - 1 + slideCount) % slideCount)}
@@ -566,16 +566,16 @@ function DailySummaryCarousel({
       </button>
 
       <div
-        className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#B82132] via-[#183D3D] to-[#0F0F0F] border border-emerald-500/30 touch-pan-y"
+        className="overflow-hidden w-full rounded-2xl bg-gradient-to-br from-[#B82132] via-[#183D3D] to-[#0F0F0F] border border-emerald-500/30 touch-pan-y"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
         <div
-          className="flex transition-transform duration-500"
+          className="flex w-full transition-transform duration-500"
           style={{ transform: `translateX(-${index * 100}%)` }}
         >
           {/* SLIDE 0: Daily Summary */}
-          <div className="w-full flex-shrink-0 p-3 sm:p-4 text-[#E8FFFA] space-y-3">
+          <div className="w-full min-w-0 flex-shrink-0 box-border px-7 sm:px-9 py-3 sm:py-4 text-[#E8FFFA] space-y-3">
             {renderHeader("Daily Summary")}
 
             <div className="bg-black/25 rounded-xl border border-emerald-400/30 overflow-hidden">
@@ -681,7 +681,7 @@ function DailySummaryCarousel({
           </div>
 
           {/* SLIDE 1: Enhanced Summary */}
-          <div className="w-full flex-shrink-0 p-3 sm:p-4 text-[#E8FFFA] space-y-3">
+          <div className="w-full min-w-0 flex-shrink-0 box-border px-7 sm:px-9 py-3 sm:py-4 text-[#E8FFFA] space-y-3">
             {renderHeader("Enhanced Summary")}
             <div className="grid grid-cols-2 gap-2.5">
               <div className="bg-white/5 p-3 rounded-xl border border-emerald-400/30">
@@ -786,7 +786,7 @@ function DailySummaryCarousel({
           </div>
 
           {/* SLIDE 2: Weight Chart & Weekly Muscle Volume */}
-          <div className="w-full flex-shrink-0 p-3 sm:p-4 text-[#E8FFFA] space-y-3">
+          <div className="w-full min-w-0 flex-shrink-0 box-border px-7 sm:px-9 py-3 sm:py-4 text-[#E8FFFA] space-y-3">
             {renderHeader("Weight Chart & Volume")}
             <div className="bg-black/25 p-3 rounded-xl border border-emerald-400/30">
               <div className="text-[10px] uppercase text-emerald-200/80 font-semibold mb-1.5">
@@ -886,9 +886,9 @@ function DailySummaryCarousel({
           </div>
 
           {/* SLIDE 3: Lift History & PRs */}
-          <div className="w-full flex-shrink-0 p-3 sm:p-4 text-[#E8FFFA] space-y-3">
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-emerald-500/20 flex-wrap">
-              <h3 className="font-bold bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300 bg-clip-text text-transparent text-sm sm:text-base md:text-lg">
+          <div className="w-full min-w-0 flex-shrink-0 box-border px-7 sm:px-9 py-3 sm:py-4 text-[#E8FFFA] space-y-3">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-emerald-500/20 flex-wrap min-w-0">
+              <h3 className="font-bold bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300 bg-clip-text text-transparent text-sm sm:text-base md:text-lg truncate">
                 📈 Lift History & PRs
               </h3>
               {loggedExList.length > 0 && (
@@ -2076,7 +2076,7 @@ export default function Gym({ dashboardState, updateDashboard }) {
         </div>
       </section>
 
-     {/* Calendar + 4-Slide Touch Summary */}
+      {/* Calendar + 4-Slide Touch Summary */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6 w-full max-w-full overflow-x-hidden items-stretch">
         <div className="min-w-0 w-full">
           <MiniCalendar
